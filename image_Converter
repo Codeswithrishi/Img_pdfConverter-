@@ -1,0 +1,37 @@
+import os
+from PIL import Image
+
+# Use correct folder names that actually exist
+input_folder = "input"
+output_folder = "output"
+
+# Create output folder if it doesn't exist
+os.makedirs(output_folder, exist_ok=True)
+
+output_pdf = os.path.join(output_folder, "merged_images.pdf")
+
+# Check if input folder exists
+if not os.path.exists(input_folder):
+    print(f"Error: Input folder '{input_folder}' not found!")
+    exit()
+
+# Get image file names (lowercase for safety)
+image_files = [f for f in os.listdir(input_folder)
+               if f.lower().endswith(('.png', '.jpg', '.jpeg'))]
+
+# Sort images
+image_files.sort()
+
+# Open images
+image_list = []
+for file_name in image_files:
+    file_path = os.path.join(input_folder, file_name)
+    image = Image.open(file_path).convert("RGB")
+    image_list.append(image)
+
+# Save as PDF
+if image_list:
+    image_list[0].save(output_pdf, save_all=True, append_images=image_list[1:])
+    print(f"PDF created successfully at: {output_pdf}")
+else:
+    print("No images found in input folder!")
